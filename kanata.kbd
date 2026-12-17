@@ -1,0 +1,42 @@
+(defcfg
+  process-unmapped-keys yes
+  concurrent-tap-hold yes
+  rapid-event-delay 30
+)
+
+(defsrc
+  caps a s d f w c v h j k l lsft rsft i o b spc t f4 r y q tab e m u n
+)
+
+(defvirtualkeys
+  ;; Alt held by caps-layer Tab, released when CapsLock is released,
+  ;; so Caps+Tab+Tab+Tab cycles windows like a real Alt+Tab.
+  alt-held lalt
+)
+
+(defalias
+  ;; Tap = Esc, Hold = caps-layer (releases the Alt+Tab Alt on release)
+  cap  (tap-hold-release 250 250 esc
+         (multi (layer-while-held caps-layer) (on-release release-vkey alt-held)))
+
+  ;; Alt+Tab that keeps Alt down while CapsLock is held
+  atab (multi (on-press press-vkey alt-held) tab)
+
+  ;; One-Shot Shift
+  oss  (one-shot 500 lsft)
+
+  ;; Caps-Word (currently unbound)
+  cw   (caps-word 2000)
+)
+
+(deflayer base
+  @cap a s d f w c v h j k l @oss @oss i o b spc t caps r y q tab e m u n
+)
+
+;; This layer is active whenever CapsLock is held.
+(deflayer caps-layer
+  ;; a=SelectAll s=Save d=Bspc f=Del w=DeleteWord c=Copy v=Paste
+  ;; hjkl=Arrows i=Home o=End b=WordLeft e=WordRight spc=Ctrl+Space
+  ;; t=NewTab r=Redo q=CloseTab tab=AltTab (hold Caps to cycle) m=Enter u=Undo
+  _ C-a C-s bspc del C-bspc C-c C-v left down up rght _ _ home end C-left C-spc C-t _ C-y _ C-w @atab C-rght ret C-z _
+)
